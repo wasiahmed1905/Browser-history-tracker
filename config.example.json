@@ -1,0 +1,12 @@
+{
+  "app_data_dir": "data",
+  "database_path": "data/history.sqlite3",
+  "text_output_path": "data/history.txt",
+  "json_export_path": "exports/history.jsonl",
+  "log_dir": "logs",
+  "log_level": "INFO",
+  "batch_size": 1000,
+  "polling_interval_seconds": 10,
+  "enabled_browsers": ["chrome", "edge"]
+}
+

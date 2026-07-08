@@ -5,7 +5,7 @@ Production-oriented Python utility for importing, monitoring, storing, and analy
 This project is being developed iteratively. The current completed phase is:
 
 ```text
-Phase 1: Requirements Analysis
+Phase 3: Project Setup
 ```
 
 ## Intended Capabilities
@@ -21,11 +21,13 @@ Phase 1: Requirements Analysis
 
 ## Current Status
 
-Phase 1 documentation is available in:
+Project documentation is available in:
 
 - [docs/requirements.md](docs/requirements.md)
+- [docs/architecture.md](docs/architecture.md)
+- [docs/project_setup.md](docs/project_setup.md)
 
-No runtime application code has been implemented yet. This is deliberate: the project brief requires each phase to be completed before moving to the next one.
+The project now has a Python package foundation, configuration loading, logging setup, a CLI status command, and baseline pytest tests. Browser history reading starts in Phase 4.
 
 ## Privacy Notice
 
@@ -34,9 +36,9 @@ Browsing history is sensitive local data. The initial product is intended to be 
 ## Development Phases
 
 1. Requirements Analysis - complete.
-2. System Architecture - next.
-3. Project Setup.
-4. Browser History Reader.
+2. System Architecture - complete.
+3. Project Setup - complete.
+4. Browser History Reader - next.
 5. Real-Time Monitor.
 6. Storage Layer.
 7. Duplicate Detection.
@@ -46,14 +48,71 @@ Browsing history is sensitive local data. The initial product is intended to be 
 11. Documentation.
 12. Future Improvements.
 
+## Setup
+
+Python 3.11 or newer is required.
+
+Create and activate a virtual environment:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+Install development dependencies:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+```
+
+Run the CLI status command:
+
+```bash
+python -m browser_history_tracker status
+```
+
+Or use the compatibility entrypoint:
+
+```bash
+python Utility.py status
+```
+
+## Configuration
+
+An example configuration file is available at:
+
+- [config.example.json](config.example.json)
+
+Use it with:
+
+```bash
+python -m browser_history_tracker --config config.example.json status
+```
+
+## Testing
+
+Run the baseline tests with:
+
+```bash
+python -m pytest
+```
+
+Static validation commands:
+
+```bash
+python -m compileall src Utility.py
+python -m pytest
+```
+
+Note: in the current sandbox, `python` resolves to the Microsoft Store launcher and fails to start with a Windows logon-session error. The setup files and tests are present, but execution requires a working Python 3.11+ installation.
+
 ## Next Step
 
-Phase 2 should translate the requirements into:
+Phase 4 should implement the browser history reader:
 
-- High-level architecture.
-- Low-level architecture.
-- Component diagram.
-- Data flow diagram.
-- Class diagram.
-- Production folder structure.
-
+- Read Chromium SQLite history databases.
+- Parse Chromium timestamps.
+- Detect Chrome and Edge profiles.
+- Handle locked browser databases by copying them.
+- Stream records efficiently in batches.
