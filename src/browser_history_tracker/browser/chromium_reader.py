@@ -11,6 +11,7 @@ from browser_history_tracker.browser.snapshot import HistoryDatabaseSnapshotter
 from browser_history_tracker.browser.timestamps import chromium_timestamp_to_datetime
 from browser_history_tracker.errors import BrowserHistoryReadError
 from browser_history_tracker.models import BrowserProfile, HistoryRecord, ImportCursor
+from browser_history_tracker.logging_config import get_logger
 
 
 READ_HISTORY_SQL = """
@@ -102,14 +103,20 @@ def read_chromium_history_file(
     batch_size: int = 1_000,
 ) -> Iterator[HistoryRecord]:
     """Stream history records from an already copied Chromium History file."""
+    logger = get_logger(__name__)
     try:
         connection = sqlite3.connect(snapshot_path)
         try:
             connection.row_factory = sqlite3.Row
             cursor = connection.execute(sql, params)
-            rows = cursor.fetchall()
-            for row in rows:
-                yield _record_from_row(profile, row)
+            # Use fetchmany to avoid building a huge list in memory.
+            while True:
+                rows = cursor.fetchmany(batch_size)
+                if not rows:
+                    break
+                logger.debug("Fetched %d rows from %s", len(rows), snapshot_path)
+                for row in rows:
+                    yield _record_from_row(profile, row)
         finally:
             connection.close()
     except sqlite3.Error as exc:

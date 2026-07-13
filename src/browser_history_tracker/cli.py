@@ -46,6 +46,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     import_parser.set_defaults(handler=handle_import)
 
+
+    monitor_parser = subparsers.add_parser(
+        "monitor",
+        parents=[shared_options],
+        help="Continuously monitor browser history and append new records until stopped.",
+    )
+    monitor_parser.set_defaults(handler=handle_monitor)
+
     return parser
 
 
@@ -64,12 +72,24 @@ def handle_status(config: AppConfig) -> int:
 def handle_import(config: AppConfig) -> int:
     """Import browser history into the configured text and SQLite outputs."""
     summary = run_import(config)
-    print(f"Profiles seen: {summary.profiles_seen}")
-    print(f"Records seen: {summary.records_seen}")
-    print(f"Records inserted: {summary.records_inserted}")
-    print(f"Duplicates skipped: {summary.duplicates_skipped}")
-    print(f"Errors: {summary.errors}")
-    print(f"Text output: {config.text_output_path}")
+    print("Import Summary:")
+    print(f"  Profiles seen:      {summary.profiles_seen}")
+    print(f"  Records seen:       {summary.records_seen}")
+    print(f"  Records inserted:   {summary.records_inserted}")
+    print(f"  Duplicates skipped: {summary.duplicates_skipped}")
+    print(f"  Errors:             {summary.errors}")
+    print(f"  Batch size:         {config.batch_size}")
+    print(f"  Text output:        {config.text_output_path}")
+    print(f"  Logs:               {config.log_dir}")
+    print("\nSee logs for per-profile files processed and per-batch memory sizes.")
+    return 0
+
+
+def handle_monitor(config: AppConfig) -> int:
+    """Run the polling monitor until interrupted by the user (Ctrl+C)."""
+    from browser_history_tracker.monitoring.polling import run_monitor
+
+    run_monitor(config)
     return 0
 
 
